@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.1
+
+Documentation and Marketplace presentation for the unchanged 2.0.x action contract (`action.yml` inputs, outputs, and `dist/index.js` behavior).
+
+### Changed
+
+- Marketplace display name: **Code Anthem - Lines of Code Badge**.
+- README redesigned for public consumers: quick start, version pinning guidance, and Security & Reliability section.
+
+### Added
+
+- Dedicated [Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml) workflow (also summarized in README).
+
+### Publication notes
+
+- Tags `@v2` and `@v2.0.1` and Marketplace release **2.0.1** are prepared in metadata; create tags and publish after maintainer review.
+
 ## 2.0.0
 
 Maintained fork of shadowmoose/GHA-LoC-Badge (MIT, copyright 2020 Mike). Counts physical lines, renders an SVG badge, and can publish `loc.svg` to a dedicated branch without importing historical Git objects from prior repository ids.

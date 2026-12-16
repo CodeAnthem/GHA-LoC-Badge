@@ -1,4 +1,4 @@
-name: 'Lines of Code Badge'
+name: 'Code Anthem - Lines of Code Badge'
 description: 'Count physical lines and write an SVG badge. Publish that file when badge_branch is set.'
 inputs:
   directory:

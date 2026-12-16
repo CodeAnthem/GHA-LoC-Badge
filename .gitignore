@@ -380,3 +380,4 @@ lerna-debug.log*
 !.env.sample
 !.env.template
 !*.example
+!assets/branding/support.svg

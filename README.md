@@ -2,30 +2,58 @@
 
 [![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
 
-This action counts physical lines and writes an SVG in the workflow workspace. It publishes that file only when `badge_branch` is set.
+**Code Anthem — Lines of Code Badge** is a GitHub Action that counts **physical lines** in your repository, renders an SVG badge, and optionally publishes that file to a dedicated branch—without rewriting your application branches.
 
-Maintained fork of [shadowmoose/GHA-LoC-Badge](https://github.com/shadowmoose/GHA-LoC-Badge), MIT, copyright 2020 Mike.
+Maintained fork of [shadowmoose/GHA-LoC-Badge](https://github.com/shadowmoose/GHA-LoC-Badge) (MIT, copyright 2020 Mike).
 
-## What it counts
+## Features
 
-- Counts physical lines in the files you select.
-- An empty file is 0.
-- A trailing newline does not add a line.
-- Blank lines are ignored. A line of only spaces or tabs is blank. Set `ignore_blank_lines` to `false` to count them.
-- Comments count.
+- **Physical line counts** with sensible defaults: trailing newlines do not add a line; blank lines can be included or skipped.
+- **Flexible globs** via pipe-separated `patterns` and `ignore` (`.git` is always excluded).
+- **Customizable badge** label, colors, style (`flat` / `classic`), and scale.
+- **Optional publishing** to a branch you name (`badge_branch`); publishing **replaces the entire contents of that branch** with the badge file only.
+- **Workflow outputs** for totals, timing, paths, and ignored match counts.
+- **Runs on Node.js 24** with a committed bundle—callers do not `npm install` at runtime.
 
-## Usage
+## Quick start
 
-This is the workflow this repository runs. Set `badge` and `badge_branch`, and pass `GH_TOKEN` on that step. The token is the built-in job token. The action reads it from the environment and replaces that branch with the badge file only. Leave `badge_branch` empty when the SVG should stay in the workspace. In this repository the action step is `uses: ./`.
+Check out the repo, count everything under `./`, and write `./badge.svg` in the workspace:
 
-After the branch exists, the badge image is the same branch and file:
+```yaml
+- name: Checkout
+  uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
+  with:
+    persist-credentials: false
+
+- name: Lines of code badge
+  uses: CodeAnthem/GHA-LoC-Badge@v2
+  with:
+    directory: .
+    badge: badge.svg
+```
+
+Link a badge published on another branch (same branch and path):
 
 ```markdown
 [![Source LoC](/../images/loc.svg)](https://github.com/<owner>/<repo>/tree/images)
 ```
 
+## Version references
+
+Dependency versions and the action bundle are recorded in `package.json`, `package-lock.json`, and [CHANGELOG.md](CHANGELOG.md).
+
+| Reference | When to use |
+| --- | --- |
+| `CodeAnthem/GHA-LoC-Badge@v2` | Recommended — receives compatible 2.x updates |
+| `CodeAnthem/GHA-LoC-Badge@v2.0.1` | Pin to the 2.0.1 release |
+| `CodeAnthem/GHA-LoC-Badge@<full-commit-sha>` | Maximum reproducibility (use the commit SHA for the tag you trust) |
+
+## Publishing workflow
+
+Grant `contents: write` on the **job** that publishes. Pass `GH_TOKEN` only on the action step that sets `badge_branch`. When publishing runs, the target branch is **replaced wholesale**—only the badge file remains on that branch.
+
 ```yaml
-name: Create loc badge
+name: Lines of code badge
 
 on:
   push:
@@ -33,20 +61,19 @@ on:
       - main
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   badge:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
         with:
           persist-credentials: false
 
-      - name: Count lines
-        uses: CodeAnthem/GHA-LoC-Badge@c354818d358e76fc2f5baee946a2fd0c79c04ee0
+      - name: Count and publish badge
+        uses: CodeAnthem/GHA-LoC-Badge@v2
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -55,6 +82,16 @@ jobs:
           badge_label: Source LoC
           badge_branch: images
 ```
+
+Workflow-level `permissions` apply to every job in the workflow; job-level `permissions` narrow access for that job only. Steps that only count and write the SVG in the workspace do not need `GH_TOKEN` or `contents: write`.
+
+## What it counts
+
+- Counts **physical lines** in matched files.
+- An empty file is **0** lines.
+- A final line without a trailing newline still counts as one line; a trailing newline does **not** add an extra line.
+- By default, **blank lines are ignored** (only spaces or tabs). Set `ignore_blank_lines` to `false` to count them.
+- **Comments count** like any other line.
 
 ## Inputs
 
@@ -84,53 +121,30 @@ jobs:
 | `output_dir` | Absolute path of the SVG's directory. |
 | `ignored_files` | Number of matches excluded by `ignore`. |
 
+## Security & Reliability
+
+Supply-chain and runtime risk are reduced through a small dependency set, pinned builds, automated checks, and conservative workflow permissions.
+
+- **Minimal dependencies** — A few npm packages are bundled into `dist/index.js`; manifests and lockfiles in this repo show exactly what is built and tested.
+- **Reproducible builds** — `npm run verify:bundle` rebuilds the bundle and fails if `dist/` drifts from source; releases ship the committed bundle callers execute.
+- **Automated dependency audits** — The [Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml) workflow runs `npm ci --ignore-scripts` and `npm audit --audit-level=moderate` on lockfile changes, weekly, and on demand. Tests also audit after install.
+- **Dependabot** — [Dependabot alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts) can monitor advisories between scheduled runs when enabled for the repository. Scheduled workflows may [pause after prolonged inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule); pushes and manual runs still apply.
+- **Tested releases** — CI runs bundle verification and the Node test suite on changes to source, tests, `dist/`, and action metadata. Prefer tagged releases or full SHAs over floating branches.
+- **Least privilege** — Set workflow or job `permissions` to the minimum each job needs. Reserve `contents: write` and `GH_TOKEN` for the publishing step; use `persist-credentials: false` on checkout when the job does not need git credentials.
+
+Publishing never targets the repository default branch or the currently checked-out branch (`badge_branch` is validated). Token values are redacted from error output where the action reports failures.
+
+## Token and branch safety
+
+`contents: write` allows pushes to branches without protection. Protect your default branch with rules, use a dedicated `badge_branch` (for example `images`), and scope write permission to the publishing job only.
+
 ## Contributing
 
-Official contribution policy is in [CONTRIBUTING.md](CONTRIBUTING.md). Security reports are described in [SECURITY.md](SECURITY.md).
-
-## Keep the Actions token off the default branch
-
-`contents: write` can push to every branch that has no rule against it. This repository uses a ruleset on `main` that requires a pull request. Repository admins may bypass that ruleset. The `images` branch is outside it, so the Actions token can update `loc.svg` there and cannot push to `main`.
-
-## Project structure
-
-- `action.yml` is the metadata GitHub reads: inputs, outputs, and `dist/index.js` as the program to run.
-- `src/` is the action source. This repository's badge counts that directory and everything inside it.
-- `dist/index.js` is the committed bundle. Callers run this file. The Tests workflow rebuilds it while testing. Do not edit it by hand.
-- `test/loc.test.js` holds the tests. The Tests workflow runs them with `npm test`.
-- `.github/workflows/run-action.yml` runs the committed bundle the way a caller does and checks that a badge file was written. It does not publish that file.
-- `.github/workflows/create-loc-badge.yml` counts `src` and sets `badge_branch` so the action publishes `loc.svg` to the `images` branch.
-- `.github/workflows/dependency-audit.yml` audits npm dependencies on lockfile changes, a weekly schedule, and manual runs.
-- `package.json` and `package-lock.json` pin the dependencies used to build and test.
-
-## Dependencies
-
-Node.js 24 runs the action. The npm packages are bundled into `dist/index.js`. Callers do not install them. The last two rows are GitHub actions used by this repository's workflows.
-
-| Package | Version | Used for |
-| --- | --- | --- |
-| [`@actions/core`](https://www.npmjs.com/package/@actions/core) | 3.0.1 | Read inputs and write outputs. |
-| [`badgen`](https://www.npmjs.com/package/badgen) | 3.3.2 | Draw the SVG. |
-| [`glob`](https://www.npmjs.com/package/glob) | 14.0.6 | Find matching files. |
-| [`@vercel/ncc`](https://www.npmjs.com/package/@vercel/ncc) | 0.45.0 | Build `dist/index.js`. Not part of the action callers run. |
-| [`actions/checkout`](https://github.com/actions/checkout) | `3d3c42e5aac5ba805825da76410c181273ba90b1` | Check out the repository in the workflows. |
-| [`actions/setup-node`](https://github.com/actions/setup-node) | `820762786026740c76f36085b0efc47a31fe5020` | Install Node.js 24 in CI workflows. |
-
-### Dependency and security choices
-
-- **`glob` 14.0.6** is the minimum verified fix for npm’s reported glob advisories (moderate). It resolves patched `minimatch` and `path-scurry` transitives.
-- **`@actions/core` 3.0.1** (latest stable) keeps GitHub’s supported toolkit and pulls **`@actions/http-client` 4.0.1** with **`undici` 6.29.2**, clearing the busboy/undici/http-client advisories without downgrading http-client or adding overrides.
-- Direct dependencies stay exact-pinned in `package.json`; `package-lock.json` pins the full install tree for `npm ci`.
-
-**[Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml)** runs on manifest or lockfile changes, weekly (Mondays 09:00 UTC), and on demand. It runs `npm ci --ignore-scripts` and **`npm audit --audit-level=moderate`**. The Tests workflow still runs the same audit after `npm ci` before bundle verification and tests.
-
-GitHub [disables scheduled workflows after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule); re-enable them after activity returns, or rely on pushes and `workflow_dispatch`. **[Dependabot](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts)** monitors advisories and can open update PRs between scheduled runs when enabled for the repository.
-
-Run **`npm audit --audit-level=moderate`** locally after dependency changes.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## Development
 
-Edit `src/`, then run `npm test`. `npm test` rebuilds `dist/index.js`. GitHub runs that committed bundle. It does not run `npm install` for the action. Do not edit `dist/` by hand.
+Source lives in `src/`; `npm test` rebuilds `dist/index.js` and runs tests. Do not edit `dist/` by hand. See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Support
 
