@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Count lines
-        uses: CodeAnthem/GHA-LoC-Badge@a69b6d88eebb47c113034fad585d2aa37418eca9
+        uses: CodeAnthem/GHA-LoC-Badge@c354818d358e76fc2f5baee946a2fd0c79c04ee0
         env:
           GH_TOKEN: ${{ github.token }}
         with:
