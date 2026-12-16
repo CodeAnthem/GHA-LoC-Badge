@@ -1,4 +1,6 @@
-[![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](https://github.com/features/actions) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+![GHA LoC Badge — count source lines and publish an SVG badge from GitHub Actions](assets/branding/banner-github.webp)
+
+[![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 
 This action counts physical lines and writes an SVG in the workflow workspace. It publishes that file only when `badge_branch` is set.
 
@@ -44,7 +46,7 @@ jobs:
           persist-credentials: false
 
       - name: Count lines
-        uses: CodeAnthem/GHA-LoC-Badge@<pinned-commit>
+        uses: CodeAnthem/GHA-LoC-Badge@a69b6d88eebb47c113034fad585d2aa37418eca9
         env:
           GH_TOKEN: ${{ github.token }}
         with:
@@ -90,6 +92,8 @@ Official contribution policy is in [CONTRIBUTING.md](CONTRIBUTING.md). Security 
 
 `contents: write` can push to every branch that has no rule against it. Add a ruleset that includes only the default branch and requires a pull request. Let repository admins bypass that ruleset. Leave the badge branch out of it. The Actions token is not an admin, so it can still update the badge branch and cannot push to the default branch.
 
+**Pending public visibility:** configure this ruleset when the repository is public (or when the maintainer applies the same protection while it is still private). Until that settings change lands, treat default-branch protection as a publication checklist item, not something this tree enforces by itself.
+
 ## Project structure
 
 - `action.yml` is the metadata GitHub reads: inputs, outputs, and `dist/index.js` as the program to run.
@@ -116,3 +120,13 @@ Node.js 24 runs the action. The npm packages are bundled into `dist/index.js`. C
 ## Development
 
 Edit `src/`, then run `npm test`. `npm test` rebuilds `dist/index.js`. GitHub runs that committed bundle. It does not run `npm install` for the action. Do not edit `dist/` by hand.
+
+## Support
+
+If you find GHA LoC Badge useful, consider supporting its development.
+
+<a href="https://www.paypal.com/donate/?hosted_button_id=EAZHGF2VX7RCS"><img src="assets/branding/support.svg" width="248" alt="Support my work"></a>
+
+## License
+
+MIT. See [LICENSE](./LICENSE).
