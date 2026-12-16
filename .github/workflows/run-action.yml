@@ -1,0 +1,39 @@
+name: Run action
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - src/**
+      - dist/**
+      - action.yml
+      - .github/workflows/run-action.yml
+
+permissions:
+  contents: read
+
+jobs:
+  badge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
+        with:
+          persist-credentials: false
+
+      - name: Count lines
+        id: badge
+        uses: ./
+
+      - name: Assert files were counted
+        run: |
+          set -eu
+          files="${{ steps.badge.outputs.counted_files }}"
+          echo "counted_files=${files}"
+          test "$files" != "0"
+          test -f badge.svg
+          test -n "${{ steps.badge.outputs.total_lines }}"
+          test -n "${{ steps.badge.outputs.output_path }}"

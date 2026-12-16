@@ -1,0 +1,19 @@
+name: Feature
+description: A change you want the maintainer to consider.
+title: "Feature: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include secrets, credentials, or private identifiers.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the current behavior is not enough
+    validations:
+      required: true

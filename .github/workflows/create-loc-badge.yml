@@ -1,0 +1,45 @@
+name: loc
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - src/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images
+  cancel-in-progress: true
+
+jobs:
+  badge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Trusted ref
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          test "$REF" = "refs/heads/main"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
+        with:
+          persist-credentials: false
+
+      - name: Count lines
+        uses: ./
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          directory: src
+          badge: loc.svg
+          badge_label: Source LoC
+          badge_branch: images

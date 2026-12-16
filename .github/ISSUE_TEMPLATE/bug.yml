@@ -1,0 +1,25 @@
+name: Bug
+description: Something the current code does that it should not do.
+title: "Bug: "
+body:
+  - type: markdown
+    attributes:
+      value: Do not include secrets, credentials, or private identifiers. Do not report a vulnerability here.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true

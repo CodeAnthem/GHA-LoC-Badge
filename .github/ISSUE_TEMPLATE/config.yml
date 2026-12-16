@@ -1,0 +1,3 @@
+# Contributors use the bug and feature forms. Maintainers can still open a blank issue.
+# Do not add contact_links unless that destination exists.
+blank_issues_enabled: false
