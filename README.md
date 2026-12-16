@@ -2,9 +2,7 @@
 
 [![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
 
-**Code Anthem — Lines of Code Badge** is a GitHub Action that counts **physical lines** in your repository, renders an SVG badge, and optionally publishes that file to a dedicated branch—without rewriting your application branches.
-
-Maintained fork of [shadowmoose/GHA-LoC-Badge](https://github.com/shadowmoose/GHA-LoC-Badge) (MIT, copyright 2020 Mike).
+**Code Anthem — Lines of Code Badge** is a focused GitHub Action: count **physical lines**, render an SVG badge, and optionally publish it to a dedicated branch. The design favors **simplicity**, a **stable** input and output contract, **security-minded** defaults, and a **small set of carefully selected** runtime dependencies bundled for callers.
 
 ## Features
 
@@ -123,14 +121,14 @@ Workflow-level `permissions` apply to every job in the workflow; job-level `perm
 
 ## Security & Reliability
 
-Supply-chain and runtime risk are reduced through a small dependency set, pinned builds, automated checks, and conservative workflow permissions.
+The action stays small and predictable: carefully selected dependencies, pinned builds, automated checks, and conservative workflow permissions.
 
 - **Minimal dependencies** — A few npm packages are bundled into `dist/index.js`; manifests and lockfiles in this repo show exactly what is built and tested.
 - **Reproducible builds** — `npm run verify:bundle` rebuilds the bundle and fails if `dist/` drifts from source; releases ship the committed bundle callers execute.
 - **Automated dependency audits** — The [Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml) workflow runs `npm ci --ignore-scripts` and `npm audit --audit-level=moderate` on lockfile changes, weekly, and on demand. Tests also audit after install.
 - **Dependabot** — [Dependabot alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts) can monitor advisories between scheduled runs when enabled for the repository. Scheduled workflows may [pause after prolonged inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule); pushes and manual runs still apply.
 - **Tested releases** — CI runs bundle verification and the Node test suite on changes to source, tests, `dist/`, and action metadata. Prefer tagged releases or full SHAs over floating branches.
-- **Least privilege** — Set workflow or job `permissions` to the minimum each job needs. Reserve `contents: write` and `GH_TOKEN` for the publishing step; use `persist-credentials: false` on checkout when the job does not need git credentials.
+- **Least privilege** — Set workflow or job `permissions` to the minimum each job needs. Grant `contents: write` on the publishing **job**; pass `GH_TOKEN` only on the action **step** that sets `badge_branch`. Use `persist-credentials: false` on checkout when the job does not need git credentials.
 
 Publishing never targets the repository default branch or the currently checked-out branch (`badge_branch` is validated). Token values are redacted from error output where the action reports failures.
 
@@ -155,3 +153,5 @@ If you find GHA LoC Badge useful, consider supporting its development.
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+This project continues work originally published as [shadowmoose/GHA-LoC-Badge](https://github.com/shadowmoose/GHA-LoC-Badge). Copyright (c) 2020 Mike. The full license text and notices are in [LICENSE](./LICENSE).
