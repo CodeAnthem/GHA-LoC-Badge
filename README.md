@@ -1,6 +1,6 @@
 ![GHA LoC Badge — count source lines and publish an SVG badge from GitHub Actions](assets/branding/banner-github.webp)
 
-[![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
+[![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
 
 This action counts physical lines and writes an SVG in the workflow workspace. It publishes that file only when `badge_branch` is set.
 
@@ -100,6 +100,7 @@ Official contribution policy is in [CONTRIBUTING.md](CONTRIBUTING.md). Security 
 - `test/loc.test.js` holds the tests. The Tests workflow runs them with `npm test`.
 - `.github/workflows/run-action.yml` runs the committed bundle the way a caller does and checks that a badge file was written. It does not publish that file.
 - `.github/workflows/create-loc-badge.yml` counts `src` and sets `badge_branch` so the action publishes `loc.svg` to the `images` branch.
+- `.github/workflows/dependency-audit.yml` audits npm dependencies on lockfile changes, a weekly schedule, and manual runs.
 - `package.json` and `package-lock.json` pin the dependencies used to build and test.
 
 ## Dependencies
@@ -113,7 +114,7 @@ Node.js 24 runs the action. The npm packages are bundled into `dist/index.js`. C
 | [`glob`](https://www.npmjs.com/package/glob) | 14.0.6 | Find matching files. |
 | [`@vercel/ncc`](https://www.npmjs.com/package/@vercel/ncc) | 0.45.0 | Build `dist/index.js`. Not part of the action callers run. |
 | [`actions/checkout`](https://github.com/actions/checkout) | `3d3c42e5aac5ba805825da76410c181273ba90b1` | Check out the repository in the workflows. |
-| [`actions/setup-node`](https://github.com/actions/setup-node) | `820762786026740c76f36085b0efc47a31fe5020` | Install Node.js 24 for the Tests workflow. |
+| [`actions/setup-node`](https://github.com/actions/setup-node) | `820762786026740c76f36085b0efc47a31fe5020` | Install Node.js 24 in CI workflows. |
 
 ### Dependency and security choices
 
@@ -121,7 +122,11 @@ Node.js 24 runs the action. The npm packages are bundled into `dist/index.js`. C
 - **`@actions/core` 3.0.1** (latest stable) keeps GitHub’s supported toolkit and pulls **`@actions/http-client` 4.0.1** with **`undici` 6.29.2**, clearing the busboy/undici/http-client advisories without downgrading http-client or adding overrides.
 - Direct dependencies stay exact-pinned in `package.json`; `package-lock.json` pins the full install tree for `npm ci`.
 
-The Tests workflow runs **`npm audit --audit-level=moderate`** after `npm ci`, then `npm run verify:bundle` and `npm test`. Run the same audit locally after dependency changes.
+**[Dependency Audit](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/dependency-audit.yml)** runs on manifest or lockfile changes, weekly (Mondays 09:00 UTC), and on demand. It runs `npm ci --ignore-scripts` and **`npm audit --audit-level=moderate`**. The Tests workflow still runs the same audit after `npm ci` before bundle verification and tests.
+
+GitHub [disables scheduled workflows after 60 days of repository inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule); re-enable them after activity returns, or rely on pushes and `workflow_dispatch`. **[Dependabot](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts)** monitors advisories and can open update PRs between scheduled runs when enabled for the repository.
+
+Run **`npm audit --audit-level=moderate`** locally after dependency changes.
 
 ## Development
 
