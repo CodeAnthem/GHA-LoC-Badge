@@ -2,7 +2,7 @@
 
 GitHub Action that counts physical lines, writes an SVG badge, and optionally publishes that file to a dedicated branch. It does not rewrite application source branches.
 
-Status: private repository `CodeAnthem/GHA-LoC-Badge`, default branch `main`, head `a69b6d88eebb47c113034fad585d2aa37418eca9`. Clean-history replacement of the archived fork; publication preparation complete in-tree. Visibility remains private until the maintainer approves release.
+Status: public repository `CodeAnthem/GHA-LoC-Badge`, default branch `main` (protected). The lines-of-code badge is `loc.svg` on branch `images`. Clean-history replacement of the archived fork.
 
 ## Read order
 
@@ -17,6 +17,7 @@ Status: private repository `CodeAnthem/GHA-LoC-Badge`, default branch `main`, he
 - `test/loc.test.js` — Node test suite.
 - `assets/branding/` — approved banner WebP and canonical `support.svg`.
 - `.github/workflows/` — `tests.yml`, `run-action.yml`, and `create-loc-badge.yml`.
+- `images` branch — `loc.svg` only (automation-maintained).
 
 Requires Node.js 24 for development and CI.
 
@@ -39,9 +40,4 @@ Fixture files are created under the system temp directory and removed after each
 
 ## Approval
 
-Ask the maintainer before a push that was not authorized, a tag, a release, a visibility change, a workflow dispatch, or a credential change. Funding and banner URLs are approved for this product at publication-prep; do not swap them for another product's links.
-
-## Current gaps
-
-- GitHub ruleset that blocks the Actions token from pushing to `main` is documented in the README and is pending configuration until the repository is public (or when the maintainer enables the matching protection while private).
-- The `images` branch and `loc.svg` appear after the first authorized `loc` workflow run.
+Ask the maintainer before a push that was not authorized, a tag, a release, a visibility change, a workflow dispatch, or a credential change. Funding and banner URLs are approved for this product; do not swap them for another product's links.

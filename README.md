@@ -1,6 +1,6 @@
 ![GHA LoC Badge — count source lines and publish an SVG badge from GitHub Actions](assets/branding/banner-github.webp)
 
-[![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![Source LoC](/../images/loc.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/tree/images) [![Tests](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeAnthem/GHA-LoC-Badge/actions/workflows/tests.yml) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://github.com/CodeAnthem/GHA-LoC-Badge) [![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](./LICENSE)
 
 This action counts physical lines and writes an SVG in the workflow workspace. It publishes that file only when `badge_branch` is set.
 
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
         with:
           persist-credentials: false
 
@@ -90,9 +90,7 @@ Official contribution policy is in [CONTRIBUTING.md](CONTRIBUTING.md). Security 
 
 ## Keep the Actions token off the default branch
 
-`contents: write` can push to every branch that has no rule against it. Add a ruleset that includes only the default branch and requires a pull request. Let repository admins bypass that ruleset. Leave the badge branch out of it. The Actions token is not an admin, so it can still update the badge branch and cannot push to the default branch.
-
-**Pending public visibility:** configure this ruleset when the repository is public (or when the maintainer applies the same protection while it is still private). Until that settings change lands, treat default-branch protection as a publication checklist item, not something this tree enforces by itself.
+`contents: write` can push to every branch that has no rule against it. This repository uses a ruleset on `main` that requires a pull request. Repository admins may bypass that ruleset. The `images` branch is outside it, so the Actions token can update `loc.svg` there and cannot push to `main`.
 
 ## Project structure
 
