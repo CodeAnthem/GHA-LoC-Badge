@@ -16,9 +16,9 @@
     "verify:bundle": "ncc build src/index.js -o dist && git diff --exit-code -- dist/index.js dist/package.json"
   },
   "dependencies": {
-    "@actions/core": "1.11.1",
+    "@actions/core": "3.0.1",
     "badgen": "3.3.2",
-    "glob": "13.0.6"
+    "glob": "14.0.6"
   },
   "devDependencies": {
     "@vercel/ncc": "0.45.0"

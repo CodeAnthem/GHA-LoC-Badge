@@ -108,12 +108,20 @@ Node.js 24 runs the action. The npm packages are bundled into `dist/index.js`. C
 
 | Package | Version | Used for |
 | --- | --- | --- |
-| [`@actions/core`](https://www.npmjs.com/package/@actions/core) | 1.11.1 | Read inputs and write outputs. |
+| [`@actions/core`](https://www.npmjs.com/package/@actions/core) | 3.0.1 | Read inputs and write outputs. |
 | [`badgen`](https://www.npmjs.com/package/badgen) | 3.3.2 | Draw the SVG. |
-| [`glob`](https://www.npmjs.com/package/glob) | 13.0.6 | Find matching files. |
+| [`glob`](https://www.npmjs.com/package/glob) | 14.0.6 | Find matching files. |
 | [`@vercel/ncc`](https://www.npmjs.com/package/@vercel/ncc) | 0.45.0 | Build `dist/index.js`. Not part of the action callers run. |
 | [`actions/checkout`](https://github.com/actions/checkout) | `3d3c42e5aac5ba805825da76410c181273ba90b1` | Check out the repository in the workflows. |
 | [`actions/setup-node`](https://github.com/actions/setup-node) | `820762786026740c76f36085b0efc47a31fe5020` | Install Node.js 24 for the Tests workflow. |
+
+### Dependency and security choices
+
+- **`glob` 14.0.6** is the minimum verified fix for npm’s reported glob advisories (moderate). It resolves patched `minimatch` and `path-scurry` transitives.
+- **`@actions/core` 3.0.1** (latest stable) keeps GitHub’s supported toolkit and pulls **`@actions/http-client` 4.0.1** with **`undici` 6.29.2**, clearing the busboy/undici/http-client advisories without downgrading http-client or adding overrides.
+- Direct dependencies stay exact-pinned in `package.json`; `package-lock.json` pins the full install tree for `npm ci`.
+
+The Tests workflow runs **`npm audit --audit-level=moderate`** after `npm ci`, then `npm run verify:bundle` and `npm test`. Run the same audit locally after dependency changes.
 
 ## Development
 
