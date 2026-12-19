@@ -10,6 +10,7 @@ on:
     paths:
       - package.json
       - package-lock.json
+      - .github/scripts/node24.sh
       - .github/workflows/dependency-audit.yml
 
 permissions:
@@ -20,18 +21,67 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
-        with:
-          persist-credentials: false
+      - name: Fetch exact public revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'CodeAnthem/GHA-LoC-Badge'
+          test "$GITHUB_SERVER_URL" = 'https://github.com'
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          actual=$(pwd -P)
+          expected=$(/usr/bin/realpath "$GITHUB_WORKSPACE")
+          test "$actual" = "$expected"
+          entry=$(/usr/bin/find . -mindepth 1 -maxdepth 1 -print -quit)
+          test -z "$entry"
+          git_home=$(/usr/bin/mktemp -d "$RUNNER_TEMP/loc-git.XXXXXXXX")
+          trap 'rm -rf -- "$git_home"' EXIT
+          # Do not inherit Git config, askpass, proxy, credentials or TLS overrides.
+          clean_git() {
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$git_home" LANG=C.UTF-8 \
+              GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+              GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false \
+              GIT_ALLOW_PROTOCOL=https /usr/bin/git "$@"
+          }
+          clean_git --version
+          clean_git init --quiet --template= --object-format=sha1
+          clean_git config --local core.hooksPath /dev/null
+          clean_git config --local credential.helper ''
+          clean_git -c http.followRedirects=false -c http.sslVerify=true -c fetch.fsckObjects=true fetch --no-tags --no-recurse-submodules --depth=1 https://github.com/CodeAnthem/GHA-LoC-Badge.git "$GITHUB_SHA"
+          fetched=$(clean_git rev-parse --verify 'FETCH_HEAD^{commit}')
+          test "$fetched" = "$GITHUB_SHA"
+          clean_git ls-tree -r -z "$GITHUB_SHA" > "$git_home/tree"
+          while IFS= read -r -d '' entry; do
+            mode=${entry%% *}
+            name=${entry#*$'\t'}
+            case "$mode" in 100644|100755) ;; *) echo 'Unsupported tree entry type'; exit 1 ;; esac
+            case "/$name" in */.gitmodules|*/.gitattributes|*/.lfsconfig|*/.npmrc) echo 'Checkout assumptions changed'; exit 1 ;; esac
+          done < "$git_home/tree"
+          clean_git -c advice.detachedHead=false checkout --quiet --detach "$GITHUB_SHA"
+          head=$(clean_git rev-parse --verify HEAD)
+          test "$head" = "$GITHUB_SHA"
+          status=$(clean_git status --porcelain=v1 --untracked-files=all)
+          test -z "$status"
+          printf 'Verified event revision: %s\n' "$GITHUB_SHA"
 
-      - name: Setup Node.js
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v6.3.1
-        with:
-          node-version: 24
+      - name: Select patched Node 24
+        id: node24
+        shell: bash
+        run: bash .github/scripts/node24.sh
 
       - name: Audit dependencies
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts
+          test "$(command -v node)" = "$LOC_NODE_BIN/node"
+          test "$(command -v npm)" = "$LOC_NODE_BIN/npm"
+          test "$(node --version)" = "v$LOC_NODE_VERSION"
+          node --version
+          npm --version
+          npm ci --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=moderate
+
+      - name: Check Node security pin freshness (maintenance alert)
+        if: ${{ !cancelled() && steps.node24.outcome == 'success' }}
+        shell: bash
+        run: bash .github/scripts/node24.sh --check-security

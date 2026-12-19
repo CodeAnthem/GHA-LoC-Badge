@@ -6,7 +6,10 @@ on:
     branches:
       - main
     paths:
-      - src/**
+      - 'src/**/*.js'
+      - dist/**
+      - action.yml
+      - .github/workflows/create-loc-badge.yml
 
 permissions:
   contents: read
@@ -29,17 +32,64 @@ jobs:
           set -euo pipefail
           test "$REF" = "refs/heads/main"
 
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
-        with:
-          persist-credentials: false
+      - name: Fetch exact public revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'CodeAnthem/GHA-LoC-Badge'
+          test "$GITHUB_SERVER_URL" = 'https://github.com'
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = X64
+          actual=$(pwd -P)
+          expected=$(/usr/bin/realpath "$GITHUB_WORKSPACE")
+          test "$actual" = "$expected"
+          entry=$(/usr/bin/find . -mindepth 1 -maxdepth 1 -print -quit)
+          test -z "$entry"
+          git_home=$(/usr/bin/mktemp -d "$RUNNER_TEMP/loc-git.XXXXXXXX")
+          trap 'rm -rf -- "$git_home"' EXIT
+          # Do not inherit Git config, askpass, proxy, credentials or TLS overrides.
+          clean_git() {
+            /usr/bin/env -i PATH=/usr/bin:/bin HOME="$git_home" LANG=C.UTF-8 \
+              GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+              GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS=/bin/false \
+              GIT_ALLOW_PROTOCOL=https /usr/bin/git "$@"
+          }
+          clean_git --version
+          clean_git init --quiet --template= --object-format=sha1
+          clean_git config --local core.hooksPath /dev/null
+          clean_git config --local credential.helper ''
+          clean_git -c http.followRedirects=false -c http.sslVerify=true -c fetch.fsckObjects=true fetch --no-tags --no-recurse-submodules --depth=1 https://github.com/CodeAnthem/GHA-LoC-Badge.git "$GITHUB_SHA"
+          fetched=$(clean_git rev-parse --verify 'FETCH_HEAD^{commit}')
+          test "$fetched" = "$GITHUB_SHA"
+          clean_git ls-tree -r -z "$GITHUB_SHA" > "$git_home/tree"
+          while IFS= read -r -d '' entry; do
+            mode=${entry%% *}
+            name=${entry#*$'\t'}
+            case "$mode" in 100644|100755) ;; *) echo 'Unsupported tree entry type'; exit 1 ;; esac
+            case "/$name" in */.gitmodules|*/.gitattributes|*/.lfsconfig|*/.npmrc) echo 'Checkout assumptions changed'; exit 1 ;; esac
+          done < "$git_home/tree"
+          clean_git -c advice.detachedHead=false checkout --quiet --detach "$GITHUB_SHA"
+          head=$(clean_git rev-parse --verify HEAD)
+          test "$head" = "$GITHUB_SHA"
+          status=$(clean_git status --porcelain=v1 --untracked-files=all)
+          test -z "$status"
+          printf 'Verified event revision: %s\n' "$GITHUB_SHA"
+
+      - name: Record publishing tool versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/git --version
+          gh --version
 
       - name: Count lines
         uses: ./
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          directory: src
+          directory: .
+          patterns: 'src/**/*.js'
           badge: loc.svg
           badge_label: Source LoC
           badge_branch: images

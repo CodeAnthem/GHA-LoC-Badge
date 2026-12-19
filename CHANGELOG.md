@@ -2,11 +2,11 @@
 
 ## 2.0.1
 
-Documentation and Marketplace presentation for the unchanged 2.0.x action contract (`action.yml` inputs, outputs, and `dist/index.js` behavior).
+Documentation and action metadata for the unchanged 2.0.x action contract (`action.yml` inputs, outputs, and `dist/index.js` behavior).
 
 ### Changed
 
-- Marketplace display name: **Code Anthem - Lines of Code Badge**.
+- Action metadata display name: **Code Anthem - Lines of Code Badge**.
 - README redesigned for public consumers: quick start, version pinning guidance, and Security & Reliability section.
 
 ### Added

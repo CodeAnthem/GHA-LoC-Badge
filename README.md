@@ -13,20 +13,18 @@
 - **Workflow outputs** for totals, timing, paths, and ignored match counts.
 - **Runs on Node.js 24** with a committed bundle—callers do not `npm install` at runtime.
 
-## Quick start
+## Install
 
-Check out the repo, count everything under `./`, and write `./badge.svg` in the workspace:
+Use the action in a GitHub Actions workflow on a runner that supports Node.js 24 actions. Checkout is required before counting repository files. The examples assume you supply a reviewed checkout step appropriate to your repository (including private-repository authentication where needed); checkout is not performed by this action. The default is to count all matching files in `./`, skip blank lines, and write `./badge.svg` without publishing to a branch. This workflow-step fragment counts only JavaScript production source after your reviewed checkout step:
 
 ```yaml
-- name: Checkout
-  uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
-  with:
-    persist-credentials: false
+# First check out the intended source using your repository's reviewed checkout method.
 
 - name: Lines of code badge
   uses: CodeAnthem/GHA-LoC-Badge@v2
   with:
     directory: .
+    patterns: 'src/**/*.js'
     badge: badge.svg
 ```
 
@@ -36,17 +34,7 @@ Link a badge published on another branch (same branch and path):
 [![Source LoC](/../images/loc.svg)](https://github.com/<owner>/<repo>/tree/images)
 ```
 
-## Version references
-
-Dependency versions and the action bundle are recorded in `package.json`, `package-lock.json`, and [CHANGELOG.md](CHANGELOG.md).
-
-| Reference | When to use |
-| --- | --- |
-| `CodeAnthem/GHA-LoC-Badge@v2` | Recommended — receives compatible 2.x updates |
-| `CodeAnthem/GHA-LoC-Badge@v2.0.1` | Pin to the 2.0.1 release |
-| `CodeAnthem/GHA-LoC-Badge@<full-commit-sha>` | Maximum reproducibility (use the commit SHA for the tag you trust) |
-
-## Publishing workflow
+### Publishing workflow fragment (add checkout before use)
 
 Grant `contents: write` on the **job** that publishes. Pass `GH_TOKEN` only on the action step that sets `badge_branch`. When publishing runs, the target branch is **replaced wholesale**—only the badge file remains on that branch.
 
@@ -57,25 +45,31 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'src/**/*.js'
+      - '.github/workflows/loc.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   badge:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.3.2
-        with:
-          persist-credentials: false
+      # First check out the intended source using your repository's reviewed checkout method.
 
       - name: Count and publish badge
         uses: CodeAnthem/GHA-LoC-Badge@v2
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          directory: src
+          directory: .
+          patterns: 'src/**/*.js'
           badge: loc.svg
           badge_label: Source LoC
           badge_branch: images
@@ -83,7 +77,9 @@ jobs:
 
 Workflow-level `permissions` apply to every job in the workflow; job-level `permissions` narrow access for that job only. Steps that only count and write the SVG in the workspace do not need `GH_TOKEN` or `contents: write`.
 
-## What it counts
+## Contract
+
+### What it counts
 
 - Counts **physical lines** in matched files.
 - An empty file is **0** lines.
@@ -91,7 +87,7 @@ Workflow-level `permissions` apply to every job in the workflow; job-level `perm
 - By default, **blank lines are ignored** (only spaces or tabs). Set `ignore_blank_lines` to `false` to count them.
 - **Comments count** like any other line.
 
-## Inputs
+### Inputs
 
 | Input | Default | Meaning |
 | --- | --- | --- |
@@ -108,7 +104,7 @@ Workflow-level `permissions` apply to every job in the workflow; job-level `perm
 | `ignore_blank_lines` | `true` | Skip blank lines. A line of spaces or tabs is blank. `false` counts those lines. |
 | `badge_branch` | empty | Branch that receives the badge file. Empty skips publishing. |
 
-## Outputs
+### Outputs
 
 | Output | Meaning |
 | --- | --- |
@@ -118,6 +114,24 @@ Workflow-level `permissions` apply to every job in the workflow; job-level `perm
 | `output_path` | Absolute path of the SVG. |
 | `output_dir` | Absolute path of the SVG's directory. |
 | `ignored_files` | Number of matches excluded by `ignore`. |
+
+## Compatibility
+
+- **Tested:** GitHub-hosted Ubuntu 24.04, Node.js 24, including the local bundled action and Node test suite. See the Tests and Run action workflows for execution evidence.
+- **Supported:** GitHub Actions runners supporting Node.js 24 actions; publishing additionally requires `git`, `gh`, a scoped token and a dedicated writable badge branch.
+- **Untested:** Windows and macOS runner execution has not been independently verified for this release.
+
+Repositories enforcing full-length action SHA pins must use the full commit SHA instead of `@v2` or an exact version tag. The reviewed `v2.0.1` release resolves to `f0269b7e4b64eaf2ab4aebde49362d2559bde2e8`.
+
+## Versions
+
+Dependency versions and the action bundle are recorded in `package.json`, `package-lock.json`, and [CHANGELOG.md](CHANGELOG.md).
+
+| Reference | When to use |
+| --- | --- |
+| `CodeAnthem/GHA-LoC-Badge@v2` | Recommended — mutable rolling major tag, advanced only to approved compatible 2.x releases |
+| `CodeAnthem/GHA-LoC-Badge@v2.0.1` | Fixed 2.0.1 release; does not automatically receive security fixes |
+| `CodeAnthem/GHA-LoC-Badge@<full-commit-sha>` | Strongest reproducibility; review and explicitly update the SHA for security fixes |
 
 ## Security & Reliability
 
@@ -130,19 +144,24 @@ The action stays small and predictable: carefully selected dependencies, pinned 
 - **Tested releases** — CI runs bundle verification and the Node test suite on changes to source, tests, `dist/`, and action metadata. Prefer tagged releases or full SHAs over floating branches.
 - **Least privilege** — Set workflow or job `permissions` to the minimum each job needs. Grant `contents: write` on the publishing **job**; pass `GH_TOKEN` only on the action **step** that sets `badge_branch`. Use `persist-credentials: false` on checkout when the job does not need git credentials.
 
-Publishing never targets the repository default branch or the currently checked-out branch (`badge_branch` is validated). Token values are redacted from error output where the action reports failures.
+Normal HTTPS publishing with a token rejects the branch named by the event ref and the resolved repository default branch. These checks rely on trusted repository/ref metadata and do not independently verify the actual checked-out branch. Protect code branches independently. Token redaction in reported command errors is best effort, not a guarantee.
+
+- **Internal CI:** Uses native Git to fetch the exact public event commit without checkout credentials. The npm jobs use Node 24 from the hosted tool cache (minimum 24.24.0), or an exact official distribution checked against a reviewed SHA-256 digest. The local action runs under the runner's separate Node 24 Actions runtime. These controls do not change the published action or dictate how consumers check out private repositories.
+- **Monitoring limits:** The weekly dependency audit, push checks and Dependabot alerts cover known npm advisories; they do not prove all vulnerabilities have been discovered. The hosted image and embedded Actions runtime remain provider trust dependencies. The existing weekly audit also checks the official Node release index for newer Node 24 security releases; failures prompt a maintainer review of the minimum version and fallback digest. This is a maintenance alert after the weekly audit, not a pre-execution runtime gate. No runtime is automatically upgraded by that check. Low-severity npm findings do not fail the configured moderate threshold; release reviews inspect all severities. Public scheduled workflows can be disabled after prolonged inactivity.
 
 ## Token and branch safety
 
+The normal caller supplies its own repository context and token for publishing; no maintainer account token is required or distributed by this action. Count-only operation does not need a write token. Use a trusted checkout, scan directory and patterns, and a dedicated output path. Paths and symlinks are not sandboxed; scans can consume substantial resources. Use source-only patterns and a bounded timeout. Do not pass untrusted event data into paths or publishing configuration; do not execute untrusted code in a job with write access. GitHub grants permissions per job, not per step. Publishing uses the caller's GitHub token and `gh auth setup-git`, and intentionally force-updates the named badge branch. Prefer disposable hosted runners for publishing; the GitHub CLI changes Git credential-helper configuration, which may persist on a self-hosted runner. Use the caller repository token rather than a broad personal token.
+
 `contents: write` allows pushes to branches without protection. Protect your default branch with rules, use a dedicated `badge_branch` (for example `images`), and scope write permission to the publishing job only.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## Development
 
 Source lives in `src/`; `npm test` rebuilds `dist/index.js` and runs tests. Do not edit `dist/` by hand. See [CHANGELOG.md](CHANGELOG.md) for release notes.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
 
 ## Support
 

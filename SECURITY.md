@@ -1,7 +1,5 @@
 # Security
 
-Report a vulnerability to the maintainer, @CodeAnthem, by a private channel the maintainer has published. If no private channel is listed, do not invent one in an issue, and do not claim that GitHub private reporting is enabled.
+Report vulnerabilities privately using [GitHub private vulnerability reporting](https://github.com/CodeAnthem/GHA-LoC-Badge/security/advisories/new). Do not open a public issue for a vulnerability.
 
-Do not include live credentials in the report. A suspected leak of a credential is reported the same way. Rotation is a maintainer decision.
-
-This document does not describe a guarantee the repository has not configured.
+Do not include live credentials in a report. If you suspect a credential leak, report it privately; rotation is a maintainer decision.
