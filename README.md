@@ -171,6 +171,6 @@ If you find GHA LoC Badge useful, consider supporting its development.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+Project code: MIT. See [LICENSE](./LICENSE). The bundled third-party components retain their own licenses; see [third-party notices](NOTICE.md).
 
 This project continues work originally published as [shadowmoose/GHA-LoC-Badge](https://github.com/shadowmoose/GHA-LoC-Badge). Copyright (c) 2020 Mike. The full license text and notices are in [LICENSE](./LICENSE).
