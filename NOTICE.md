@@ -1,6 +1,6 @@
 # Third-party notices
 
-The project code remains licensed under the [MIT License](LICENSE). The distributed JavaScript bundle incorporates third-party code under its own terms. The following notices reproduce the license files from the 15 exact runtime packages resolved in [package-lock.json](package-lock.json) for the 2.0.1 bundle, including nested notices. Identical license files are grouped without changing their text. The package metadata for `badgen` declares MIT; its published license file contains ISC-style terms, reproduced as supplied. These notices supplement, not replace, the project license.
+The project code remains licensed under the [MIT License](LICENSE). The distributed JavaScript bundle incorporates third-party code under its own terms. The following notices reproduce the license files from the 15 exact runtime packages resolved in [package-lock.json](package-lock.json) for the 2.0.2 bundle (byte-identical to 2.0.1), including nested notices. Identical license files are grouped without changing their text. The package metadata for `badgen` declares MIT; its published license file contains ISC-style terms, reproduced as supplied. These notices supplement, not replace, the project license.
 
 Review the resolved runtime packages, their bundled code and notices whenever the dependency graph or distributable changes; keep this file with the distribution.
 

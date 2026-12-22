@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+### Fixed
+
+- Include third-party license notices for the exact bundled runtime packages and clarify the license in the README.
+- No change to the action contract, executable bundle or dependency versions.
+
 ## 2.0.1
 
 Documentation and action metadata for the unchanged 2.0.x action contract (`action.yml` inputs, outputs, and `dist/index.js` behavior).

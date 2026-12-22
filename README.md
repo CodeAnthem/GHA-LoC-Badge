@@ -121,7 +121,7 @@ Workflow-level `permissions` apply to every job in the workflow; job-level `perm
 - **Supported:** GitHub Actions runners supporting Node.js 24 actions; publishing additionally requires `git`, `gh`, a scoped token and a dedicated writable badge branch.
 - **Untested:** Windows and macOS runner execution has not been independently verified for this release.
 
-Repositories enforcing full-length action SHA pins must use the full commit SHA instead of `@v2` or an exact version tag. The reviewed `v2.0.1` release resolves to `f0269b7e4b64eaf2ab4aebde49362d2559bde2e8`.
+Repositories enforcing full-length action SHA pins must use the full commit SHA instead of `@v2` or an exact version tag. Resolve the exact release tag to its full commit SHA before pinning. The previous `v2.0.1` release resolves to `f0269b7e4b64eaf2ab4aebde49362d2559bde2e8`.
 
 ## Versions
 
@@ -130,7 +130,7 @@ Dependency versions and the action bundle are recorded in `package.json`, `packa
 | Reference | When to use |
 | --- | --- |
 | `CodeAnthem/GHA-LoC-Badge@v2` | Recommended — mutable rolling major tag, advanced only to approved compatible 2.x releases |
-| `CodeAnthem/GHA-LoC-Badge@v2.0.1` | Fixed 2.0.1 release; does not automatically receive security fixes |
+| `CodeAnthem/GHA-LoC-Badge@v2.0.2` | Fixed 2.0.2 release; does not automatically receive security fixes |
 | `CodeAnthem/GHA-LoC-Badge@<full-commit-sha>` | Strongest reproducibility; review and explicitly update the SHA for security fixes |
 
 ## Security & Reliability
